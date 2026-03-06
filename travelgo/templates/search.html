@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Search Travel{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <h1>Search <span class="gradient-text">Your Route</span></h1>
+    <p>Find buses, trains, flights &amp; hotels across India</p>
+</section>
+
+<section class="search-section">
+    <div class="section-inner">
+        <div class="search-type-selector">
+            <button class="type-btn active" onclick="switchType(this,'bus','travelSection')">🚌 Bus</button>
+            <button class="type-btn" onclick="switchType(this,'train','travelSection')">🚆 Train</button>
+            <button class="type-btn" onclick="switchType(this,'flight','travelSection')">✈️ Flight</button>
+            <button class="type-btn" onclick="switchType(this,'hotel','hotelSection')">🏨 Hotel</button>
+        </div>
+
+        <!-- Travel Search -->
+        <div id="travelSection" class="search-card" style="display:block">
+            <form action="{{ url_for('booking.search_results') }}" method="GET">
+                <input type="hidden" name="type" id="travelTypeField" value="bus">
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label>🏙️ From City</label>
+                        <select name="source" required>
+                            <option value="">Select departure city</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>🏙️ To City</label>
+                        <select name="destination" required>
+                            <option value="">Select destination city</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📅 Travel Date</label>
+                        <input type="date" name="date" id="tdate" required>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label>💰 Max Budget (₹) <span class="optional">(optional)</span></label>
+                        <input type="number" name="budget" placeholder="e.g. 3000" min="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary-full">🔍 Search Now</button>
+            </form>
+        </div>
+
+        <!-- Hotel Search -->
+        <div id="hotelSection" class="search-card" style="display:none">
+            <form action="{{ url_for('booking.search_results') }}" method="GET">
+                <input type="hidden" name="type" value="hotel">
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label>🏙️ City</label>
+                        <select name="city" required>
+                            <option value="">Select city</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>⭐ Category</label>
+                        <select name="category">
+                            <option value="">All Categories</option>
+                            <option>Luxury</option>
+                            <option>Budget</option>
+                            <option>Family</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>💰 Max Price / Night (₹)</label>
+                        <input type="number" name="budget" placeholder="e.g. 5000" min="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary-full">🔍 Search Hotels</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('tdate').min = today;
+    document.getElementById('tdate').value = today;
+
+    function switchType(btn, type, sectionId) {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.search-card').forEach(s => s.style.display = 'none');
+        document.getElementById(sectionId).style.display = 'block';
+        const tf = document.getElementById('travelTypeField');
+        if (tf) tf.value = type;
+    }
+</script>
+{% endblock %}

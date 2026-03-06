@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ travel_type|capitalize }} Results{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <h1>{{ travel_type|capitalize }} <span class="gradient-text">Results</span></h1>
+    {% if source and destination %}
+    <p>{{ source }} → {{ destination }} &nbsp;|&nbsp; 📅 {{ date }}</p>
+    {% endif %}
+</section>
+
+<section class="results-section">
+    <div class="section-inner">
+
+        {% if results %}
+        <p class="results-count">Found <strong>{{ results|length }}</strong> option{{ 's' if results|length != 1 else ''
+            }}</p>
+        <div class="results-list">
+            {% for r in results %}
+            <div class="result-card" data-price="{{ r.price }}">
+                <div class="rc-left">
+                    <div class="rc-icon">
+                        {% if travel_type == 'bus' %}🚌{% elif travel_type == 'train' %}🚆{% else %}✈️{% endif %}
+                    </div>
+                    <div class="rc-info">
+                        <h3>{{ r.name }}</h3>
+                        <p class="rc-meta">
+                            {% if travel_type == 'bus' %}{{ r.type }}{% elif travel_type == 'train' %}Class: {{ r.class
+                            }}{% else %}{{ r.class }}{% endif %}
+                            &nbsp;·&nbsp; {{ r.seats }} seats total
+                        </p>
+                        <p class="rc-times">
+                            <span class="time-depart">🕐 {{ r.departure }}</span>
+                            <span class="time-arrow">──────→</span>
+                            <span class="time-arrive">🕐 {{ r.arrival }}</span>
+                        </p>
+                        <p class="rc-route">{{ r.source }} → {{ r.destination }}</p>
+                    </div>
+                </div>
+                <div class="rc-right">
+                    <div class="rc-price">₹{{ r.price }}</div>
+                    <div class="rc-per">per person</div>
+                    <a href="{{ url_for('booking.seat_selection', travel_type=travel_type, route_id=r.id) }}?date={{ date }}"
+                        class="btn-book-now">Select Seat →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>No results found</h3>
+            <p>Try different cities or a broader budget filter.</p>
+            <a href="{{ url_for('booking.search') }}" class="btn-primary-outline">← Modify Search</a>
+        </div>
+        {% endif %}
+
+        <div class="results-back">
+            <a href="{{ url_for('booking.search') }}" class="btn-primary-outline">← Back to Search</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

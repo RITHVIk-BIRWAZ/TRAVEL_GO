@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <h1>Welcome, <span class="gradient-text">{{ user.name }}</span> 👋</h1>
+    <p>Manage all your bookings in one place</p>
+</section>
+
+<section class="dashboard-section">
+    <div class="section-inner">
+
+        <!-- Stats Row -->
+        <div class="dash-stats">
+            <div class="ds-card">
+                <span class="ds-icon">🎫</span>
+                <div><strong>{{ all_bookings|length }}</strong><span>Total Bookings</span></div>
+            </div>
+            <div class="ds-card">
+                <span class="ds-icon">✅</span>
+                <div><strong>{{ upcoming|length }}</strong><span>Active</span></div>
+            </div>
+            <div class="ds-card">
+                <span class="ds-icon">❌</span>
+                <div><strong>{{ past|length }}</strong><span>Cancelled</span></div>
+            </div>
+            <div class="ds-card">
+                <span class="ds-icon">📧</span>
+                <div><strong>{{ user.email }}</strong><span>Account Email</span></div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dash-actions">
+            <a href="{{ url_for('booking.search') }}?type=bus" class="da-btn">🚌 Book Bus</a>
+            <a href="{{ url_for('booking.search') }}?type=train" class="da-btn">🚆 Book Train</a>
+            <a href="{{ url_for('booking.search') }}?type=flight" class="da-btn">✈️ Book Flight</a>
+            <a href="{{ url_for('booking.search') }}?type=hotel" class="da-btn">🏨 Book Hotel</a>
+        </div>
+
+        <!-- Active Bookings -->
+        <div class="dash-section-title">
+            <h2>✅ Active Bookings <span class="count-chip">{{ upcoming|length }}</span></h2>
+        </div>
+
+        {% if upcoming %}
+        <div class="bookings-table-wrap">
+            <table class="bookings-table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Type</th>
+                        <th>Route / Hotel</th>
+                        <th>Date</th>
+                        <th>Seat / Room</th>
+                        <th>Price</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in upcoming %}
+                    <tr>
+                        <td><code class="bid">{{ b.booking_id }}</code></td>
+                        <td>
+                            <span class="type-chip type-{{ b.type }}">
+                                {% if b.type == 'bus' %}🚌{% elif b.type == 'train' %}🚆{% elif b.type == 'flight'
+                                %}✈️{% else %}🏨{% endif %}
+                                {{ b.type|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if b.source == b.destination %}
+                            {{ b.source }}
+                            {% else %}
+                            {{ b.source }} → {{ b.destination }}
+                            {% endif %}
+                        </td>
+                        <td>{{ b.date }}</td>
+                        <td>{{ b.seat or b.details or '—' }}</td>
+                        <td><strong>₹{{ b.price }}</strong></td>
+                        <td>{{ b.payment_method or '—' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('dashboard.cancel_booking') }}"
+                                onsubmit="return confirm('Cancel booking {{ b.booking_id }}?')">
+                                <input type="hidden" name="booking_id" value="{{ b.booking_id }}">
+                                <button type="submit" class="btn-cancel">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">
+            <p>No active bookings yet. <a href="{{ url_for('booking.search') }}">Start exploring →</a></p>
+        </div>
+        {% endif %}
+
+        <!-- Cancelled Bookings -->
+        <div class="dash-section-title">
+            <h2>❌ Cancelled Bookings <span class="count-chip">{{ past|length }}</span></h2>
+        </div>
+
+        {% if past %}
+        <div class="bookings-table-wrap">
+            <table class="bookings-table cancelled-table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Type</th>
+                        <th>Route / Hotel</th>
+                        <th>Date</th>
+                        <th>Seat / Room</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in past %}
+                    <tr class="cancelled-row">
+                        <td><code class="bid">{{ b.booking_id }}</code></td>
+                        <td>
+                            <span class="type-chip">
+                                {% if b.type == 'bus' %}🚌{% elif b.type == 'train' %}🚆{% elif b.type == 'flight'
+                                %}✈️{% else %}🏨{% endif %}
+                                {{ b.type|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if b.source == b.destination %}{{ b.source }}
+                            {% else %}{{ b.source }} → {{ b.destination }}{% endif %}
+                        </td>
+                        <td>{{ b.date }}</td>
+                        <td>{{ b.seat or b.details or '—' }}</td>
+                        <td><strong>₹{{ b.price }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">
+            <p>No cancelled bookings.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

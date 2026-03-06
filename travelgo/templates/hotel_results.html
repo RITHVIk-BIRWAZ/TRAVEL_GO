@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Hotel Results{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <h1>Hotel <span class="gradient-text">Options</span></h1>
+    <p>
+        {% if city %}{{ city }}{% else %}All Cities{% endif %}
+        {% if category %} · {{ category }}{% endif %}
+    </p>
+</section>
+
+<section class="results-section">
+    <div class="section-inner">
+        {% if hotels %}
+        <p class="results-count">Found <strong>{{ hotels|length }}</strong> hotel{{ 's' if hotels|length != 1 else '' }}
+        </p>
+
+        <div class="hotels-grid">
+            {% for hotel in hotels %}
+            <div class="hotel-card">
+                <div class="hotel-img">{{ hotel.image }}</div>
+                <div class="hotel-body">
+                    <div class="hotel-badge badge-{{ hotel.category|lower }}">{{ hotel.category }}</div>
+                    <h3>{{ hotel.name }}</h3>
+                    <p class="hotel-city">📍 {{ hotel.city }}</p>
+                    <div class="hotel-rating">
+                        {% for i in range(hotel.rating) %}⭐{% endfor %}
+                        <span>({{ hotel.rating }}/5)</span>
+                    </div>
+                    <p class="hotel-amenities">🛎️ {{ hotel.amenities }}</p>
+                    <div class="hotel-footer">
+                        <div>
+                            <strong class="hotel-price">₹{{ hotel.price_per_night }}</strong>
+                            <span class="per-night">/ night</span>
+                        </div>
+                        <button class="btn-book-now"
+                            onclick="showHotelModal('{{ hotel.id }}', '{{ hotel.name }}', {{ hotel.price_per_night }}, '{{ hotel.city }}')">
+                            Book Now →
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🏨</div>
+            <h3>No hotels found</h3>
+            <p>Try a different city or category.</p>
+            <a href="{{ url_for('booking.search') }}" class="btn-primary-outline">← Modify Search</a>
+        </div>
+        {% endif %}
+        <div class="results-back">
+            <a href="{{ url_for('booking.search') }}" class="btn-primary-outline">← Back to Search</a>
+        </div>
+    </div>
+</section>
+
+<!-- Hotel Booking Modal -->
+<div class="modal-overlay" id="hotelModal">
+    <div class="modal-box">
+        <h3>Book Hotel</h3>
+        <p id="modalHotelName" class="modal-subtitle"></p>
+        <form method="POST" action="{{ url_for('booking.book_hotel') }}">
+            <input type="hidden" name="hotel_id" id="modalHotelId">
+            <div class="form-group">
+                <label>Check-in Date</label>
+                <input type="date" name="checkin" id="modalCheckin" required>
+            </div>
+            <div class="form-group">
+                <label>Number of Nights</label>
+                <input type="number" name="nights" id="modalNights" min="1" max="30" value="1" required
+                    onchange="updateTotal()">
+            </div>
+            <div class="form-group">
+                <label>Room Type</label>
+                <select name="room_type">
+                    <option>Standard</option>
+                    <option>Deluxe</option>
+                    <option>Suite</option>
+                </select>
+            </div>
+            <div class="modal-total">
+                Total: <strong id="modalTotal">₹0</strong>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-primary-outline" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn-auth">Confirm Booking →</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentPrice = 0;
+    const today = new Date().toISOString().split('T')[0];
+
+    function showHotelModal(id, name, price, city) {
+        currentPrice = price;
+        document.getElementById('modalHotelId').value = id;
+        document.getElementById('modalHotelName').textContent = name + ' — ' + city;
+        document.getElementById('modalCheckin').min = today;
+        document.getElementById('modalCheckin').value = today;
+        updateTotal();
+        document.getElementById('hotelModal').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('hotelModal').classList.remove('open');
+    }
+
+    function updateTotal() {
+        const nights = parseInt(document.getElementById('modalNights').value) || 1;
+        document.getElementById('modalTotal').textContent = '₹' + (currentPrice * nights).toLocaleString('en-IN');
+    }
+
+    document.getElementById('hotelModal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+{% endblock %}

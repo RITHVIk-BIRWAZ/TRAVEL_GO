@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TravelGo - Your smart cloud-based travel booking platform for bus, train, flight and hotel bookings." />
+  <title>{% block title %}TravelGo{% endblock %} | TravelGo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ─── Navbar ──────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="{{ url_for('booking.home') }}" class="nav-logo">
+      <span class="logo-icon">✈️</span>
+      <span class="logo-text">Travel<span class="logo-accent">Go</span></span>
+    </a>
+    <div class="nav-links">
+      {% if user %}
+        <a href="{{ url_for('booking.search') }}" class="nav-link">Search</a>
+        <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link">Dashboard</a>
+        <div class="nav-user-pill">
+          <span class="nav-user-icon">👤</span>
+          <span>{{ user.name }}</span>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-nav">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="nav-link">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary-nav">Sign Up</a>
+      {% endif %}
+    </div>
+    <!-- Mobile hamburger -->
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobileNav">
+    {% if user %}
+      <a href="{{ url_for('booking.search') }}">Search</a>
+      <a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('auth.logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Login</a>
+      <a href="{{ url_for('auth.register') }}">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ─── Flash Messages ──────────────────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+          <span class="flash-icon">
+            {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'info' %}ℹ️{% else %}⚠️{% endif %}
+          </span>
+          {{ message }}
+          <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ─── Main Content ─────────────────────────────────────────────────────── -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ─── Footer ──────────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-icon">✈️</span>
+      <span class="logo-text">Travel<span class="logo-accent">Go</span></span>
+      <p>Your smart cloud travel companion</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Travel</h4>
+        <a href="{{ url_for('booking.search') }}?type=bus">Bus</a>
+        <a href="{{ url_for('booking.search') }}?type=train">Train</a>
+        <a href="{{ url_for('booking.search') }}?type=flight">Flight</a>
+        <a href="{{ url_for('booking.search') }}?type=hotel">Hotels</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        {% if user %}
+          <a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('auth.logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Login</a>
+          <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+      </div>
+      <div class="footer-col">
+        <h4>Powered By</h4>
+        <span class="tech-badge">🐍 Flask</span>
+        <span class="tech-badge">☁️ AWS EC2</span>
+        <span class="tech-badge">🗄️ DynamoDB</span>
+        <span class="tech-badge">📧 SNS</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 TravelGo. All rights reserved. Built with Flask &amp; AWS.</p>
+  </div>
+</footer>
+
+<script>
+  // Hamburger toggle
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobileNav');
+  if (hamburger) {
+    hamburger.addEventListener('click', () => {
+      mobileNav.classList.toggle('open');
+      hamburger.classList.toggle('active');
+    });
+  }
+
+  // Auto-dismiss flash messages
+  setTimeout(() => {
+    document.querySelectorAll('.flash').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-10px)';
+      setTimeout(() => el.remove(), 400);
+    });
+  }, 5000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

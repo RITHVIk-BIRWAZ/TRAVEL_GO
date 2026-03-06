@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ─── Hero ───────────────────────────────────────────────────────────────── -->
+<section class="hero">
+    <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">🌍 Cloud-Powered Travel Platform</div>
+        <h1 class="hero-title">Book Your Journey<br><span class="gradient-text">with TravelGo</span></h1>
+        <p class="hero-sub">Buses, Trains, Flights &amp; Hotels — all in one place. Backed by AWS.</p>
+
+        <!-- Quick Search Box -->
+        <div class="hero-search-card">
+            <div class="search-tabs">
+                <button class="stab active" data-type="bus" onclick="setTab(this,'bus')">🚌 Bus</button>
+                <button class="stab" data-type="train" onclick="setTab(this,'train')">🚆 Train</button>
+                <button class="stab" data-type="flight" onclick="setTab(this,'flight')">✈️ Flight</button>
+                <button class="stab" data-type="hotel" onclick="setTab(this,'hotel')">🏨 Hotel</button>
+            </div>
+
+            <!-- Bus / Train / Flight Form -->
+            <form id="travelForm" action="{{ url_for('booking.search_results') }}" method="GET" class="search-form"
+                style="display:block">
+                <input type="hidden" name="type" id="travelType" value="bus">
+                <div class="search-row">
+                    <div class="search-field">
+                        <label>From</label>
+                        <select name="source" required>
+                            <option value="">Select City</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="search-swap" onclick="swapCities()">⇄</div>
+                    <div class="search-field">
+                        <label>To</label>
+                        <select name="destination" required>
+                            <option value="">Select City</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="search-field">
+                        <label>Date</label>
+                        <input type="date" name="date" id="travelDate" required>
+                    </div>
+                    <button type="submit" class="btn-search">Search →</button>
+                </div>
+            </form>
+
+            <!-- Hotel Form -->
+            <form id="hotelForm" action="{{ url_for('booking.search_results') }}" method="GET" class="search-form"
+                style="display:none">
+                <input type="hidden" name="type" value="hotel">
+                <div class="search-row">
+                    <div class="search-field">
+                        <label>City</label>
+                        <select name="city" required>
+                            <option value="">Select City</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="search-field">
+                        <label>Category</label>
+                        <select name="category">
+                            <option value="">Any</option>
+                            <option>Luxury</option>
+                            <option>Budget</option>
+                            <option>Family</option>
+                        </select>
+                    </div>
+                    <div class="search-field">
+                        <label>Budget / Night (₹)</label>
+                        <input type="number" name="budget" placeholder="e.g. 5000">
+                    </div>
+                    <button type="submit" class="btn-search">Search →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Features ───────────────────────────────────────────────────────────── -->
+<section class="features">
+    <div class="section-inner">
+        <h2 class="section-title">Why Choose <span class="gradient-text">TravelGo</span>?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feat-icon">🚌</div>
+                <h3>Bus Travel</h3>
+                <p>AC Sleeper &amp; Non-AC buses across all major routes. Real-time seat selection.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">🚆</div>
+                <h3>Train Booking</h3>
+                <p>Rajdhani, Shatabdi, Vande Bharat &amp; more. Choose your class &amp; seat.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">✈️</div>
+                <h3>Flight Booking</h3>
+                <p>IndiGo, Air India, Vistara &amp; SpiceJet. Economy &amp; Business class.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">🏨</div>
+                <h3>Hotel Stays</h3>
+                <p>Luxury resorts to budget stays. Filter by category, city &amp; price.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">📧</div>
+                <h3>Instant Notifications</h3>
+                <p>AWS SNS sends real-time email alerts for every booking &amp; cancellation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">☁️</div>
+                <h3>Cloud Powered</h3>
+                <p>Hosted on AWS EC2 with DynamoDB, IAM &amp; CloudWatch. Always available.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Stats ──────────────────────────────────────────────────────────────── -->
+<section class="stats">
+    <div class="section-inner">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-num">50K+</span>
+                <span class="stat-label">Happy Travelers</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-num">100+</span>
+                <span class="stat-label">Routes Covered</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-num">500+</span>
+                <span class="stat-label">Hotels Listed</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-num">99.9%</span>
+                <span class="stat-label">Uptime (AWS EC2)</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set min date to today
+    const today = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('travelDate');
+    if (dateInput) { dateInput.min = today; dateInput.value = today; }
+
+    function setTab(el, type) {
+        document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('travelType').value = type;
+        if (type === 'hotel') {
+            document.getElementById('travelForm').style.display = 'none';
+            document.getElementById('hotelForm').style.display = 'block';
+        } else {
+            document.getElementById('travelForm').style.display = 'block';
+            document.getElementById('hotelForm').style.display = 'none';
+        }
+    }
+
+    function swapCities() {
+        const src = document.querySelector('[name="source"]');
+        const dst = document.querySelector('[name="destination"]');
+        const tmp = src.value; src.value = dst.value; dst.value = tmp;
+    }
+</script>
+{% endblock %}

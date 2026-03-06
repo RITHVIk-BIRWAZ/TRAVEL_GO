@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="logo-icon">✈️</span>
+            <h2>Create Account</h2>
+            <p>Join TravelGo — it's free!</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+            <div class="form-group">
+                <label for="name">👤 Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Rithvik Birwaz" required autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="email">📧 Email Address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="password">🔒 Password</label>
+                <div class="input-eye-wrap">
+                    <input type="password" id="password" name="password" placeholder="Min 6 characters" required
+                        minlength="6" autocomplete="new-password">
+                    <button type="button" class="eye-btn" onclick="togglePwd('password', this)">👁</button>
+                </div>
+                <div class="pwd-strength" id="pwdStrength"></div>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">🔒 Confirm Password</label>
+                <div class="input-eye-wrap">
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password"
+                        required autocomplete="new-password">
+                    <button type="button" class="eye-btn" onclick="togglePwd('confirm_password', this)">👁</button>
+                </div>
+            </div>
+            <button type="submit" class="btn-auth">Create Account →</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+        </div>
+    </div>
+
+    <div class="auth-visual">
+        <div class="av-content">
+            <h2>Travel Smarter</h2>
+            <ul class="av-list">
+                <li>☁️ Cloud-backed by AWS</li>
+                <li>🗄️ Data stored in DynamoDB</li>
+                <li>📧 Real-time SNS notifications</li>
+                <li>🛡️ Secure password hashing</li>
+                <li>📱 Mobile-friendly design</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePwd(id, btn) {
+        const input = document.getElementById(id);
+        input.type = input.type === 'password' ? 'text' : 'password';
+        btn.textContent = input.type === 'password' ? '👁' : '🙈';
+    }
+
+    document.getElementById('password').addEventListener('input', function () {
+        const val = this.value;
+        const el = document.getElementById('pwdStrength');
+        if (!val) { el.innerHTML = ''; return; }
+        let strength = 0;
+        if (val.length >= 6) strength++;
+        if (val.length >= 10) strength++;
+        if (/[A-Z]/.test(val)) strength++;
+        if (/[0-9]/.test(val)) strength++;
+        if (/[^A-Za-z0-9]/.test(val)) strength++;
+        const labels = ['', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+        const colors = ['', '#f44336', '#ff9800', '#2196f3', '#4caf50', '#00c853'];
+        el.innerHTML = `<span style="color:${colors[strength]}">Password strength: ${labels[strength]}</span>`;
+    });
+</script>
+{% endblock %}

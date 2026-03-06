@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Booking Summary{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <h1>Booking <span class="gradient-text">Summary</span></h1>
+    <p>Review your booking before confirming</p>
+</section>
+
+<section class="summary-section">
+    <div class="section-inner summary-layout">
+
+        <!-- Booking Details -->
+        <div class="summary-card">
+            <h3>
+                {% if booking.type == 'bus' %}🚌{% elif booking.type == 'train' %}🚆{% elif booking.type == 'flight'
+                %}✈️{% else %}🏨{% endif %}
+                {{ booking.type|capitalize }} Booking
+            </h3>
+
+            <div class="summary-rows">
+                {% if booking.name %}
+                <div class="sum-row"><span>Operator / Hotel</span><strong>{{ booking.name }}</strong></div>
+                {% endif %}
+                {% if booking.source != booking.destination %}
+                <div class="sum-row"><span>From</span><strong>{{ booking.source }}</strong></div>
+                <div class="sum-row"><span>To</span><strong>{{ booking.destination }}</strong></div>
+                {% else %}
+                <div class="sum-row"><span>Location</span><strong>{{ booking.source }}</strong></div>
+                {% endif %}
+                <div class="sum-row"><span>Date</span><strong>{{ booking.date }}</strong></div>
+                <div class="sum-row"><span>Seat / Room</span><strong>{{ booking.seat }}</strong></div>
+                {% if booking.details %}
+                <div class="sum-row"><span>Details</span><strong>{{ booking.details }}</strong></div>
+                {% endif %}
+                <div class="sum-row highlight"><span>Total Amount</span><strong class="price-big">₹{{ booking.price
+                        }}</strong></div>
+            </div>
+
+            <div class="notice-box">
+                📧 A confirmation email will be sent via <strong>AWS SNS</strong> after booking.
+            </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="payment-card">
+            <h3>💳 Payment Details</h3>
+            <form method="POST" action="{{ url_for('booking.confirm_booking') }}" id="payForm">
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <div class="payment-methods">
+                        <label class="pm-opt">
+                            <input type="radio" name="payment_method" value="UPI" checked>
+                            <span class="pm-box">📱 UPI</span>
+                        </label>
+                        <label class="pm-opt">
+                            <input type="radio" name="payment_method" value="Credit Card">
+                            <span class="pm-box">💳 Credit Card</span>
+                        </label>
+                        <label class="pm-opt">
+                            <input type="radio" name="payment_method" value="Debit Card">
+                            <span class="pm-box">🏦 Debit Card</span>
+                        </label>
+                        <label class="pm-opt">
+                            <input type="radio" name="payment_method" value="Net Banking">
+                            <span class="pm-box">🌐 Net Banking</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- UPI section -->
+                <div id="upiSection" class="payment-details-form">
+                    <div class="form-group">
+                        <label>UPI ID</label>
+                        <input type="text" placeholder="yourname@upi" class="simulated-input">
+                    </div>
+                </div>
+
+                <div class="amount-summary">
+                    <div class="as-row"><span>Sub-Total</span><span>₹{{ booking.price }}</span></div>
+                    <div class="as-row"><span>Service Fee</span><span>₹0</span></div>
+                    <div class="as-row as-total"><span>Total Payable</span><strong>₹{{ booking.price }}</strong></div>
+                </div>
+
+                <button type="submit" class="btn-confirm" onclick="return confirmPay()">
+                    🔒 Confirm &amp; Pay ₹{{ booking.price }}
+                </button>
+            </form>
+
+            <p class="secured-note">🔐 Secured by TravelGo · Simulated Payment</p>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function confirmPay() {
+        const btn = document.querySelector('.btn-confirm');
+        btn.textContent = '⏳ Processing...';
+        btn.disabled = true;
+        return true;
+    }
+
+    // Show/hide payment sub-forms
+    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+        radio.addEventListener('change', function () {
+            document.getElementById('upiSection').style.display = this.value === 'UPI' ? 'block' : 'none';
+        });
+    });
+</script>
+{% endblock %}

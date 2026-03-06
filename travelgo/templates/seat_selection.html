@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Select Your Seat{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <h1>Select <span class="gradient-text">Your Seat</span></h1>
+    <p>{{ route.name }} &nbsp;·&nbsp; {{ route.source }} → {{ route.destination }} &nbsp;·&nbsp; {{ date }}</p>
+</section>
+
+<section class="seat-section">
+    <div class="section-inner seat-layout">
+
+        <!-- Seat Map -->
+        <div class="seat-map-container">
+            <div class="seat-legend">
+                <span class="sl-item"><span class="seat-demo available"></span> Available</span>
+                <span class="sl-item"><span class="seat-demo taken"></span> Taken</span>
+                <span class="sl-item"><span class="seat-demo selected"></span> Your Selection</span>
+            </div>
+
+            <div class="seat-vehicle-header">
+                {% if travel_type == 'bus' %}🚌 BUS LAYOUT{% elif travel_type == 'train' %}🚆 TRAIN COACH{% else %}✈️
+                AIRCRAFT CABIN{% endif %}
+            </div>
+
+            <div class="seat-grid" id="seatGrid">
+                {% for seat in seats %}
+                <button type="button" class="seat {% if not seat.available %}seat-taken{% endif %}"
+                    id="seat-{{ seat.number }}" data-seat="{{ seat.number }}" {% if not seat.available %}disabled{%
+                    endif %} onclick="selectSeat({{ seat.number }})">{{ seat.number }}</button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Booking Panel -->
+        <div class="seat-panel">
+            <div class="sp-route">
+                <div class="sp-item"><span>Route</span><strong>{{ route.source }} → {{ route.destination }}</strong>
+                </div>
+                <div class="sp-item"><span>Operator</span><strong>{{ route.name }}</strong></div>
+                <div class="sp-item"><span>Type</span><strong>{{ route.get('type', route.get('class', '')) }}</strong>
+                </div>
+                <div class="sp-item"><span>Departure</span><strong>{{ route.departure }}</strong></div>
+                <div class="sp-item"><span>Arrival</span><strong>{{ route.arrival }}</strong></div>
+                <div class="sp-item"><span>Date</span><strong>{{ date }}</strong></div>
+                <div class="sp-item price-row"><span>Price</span><strong class="price-big">₹{{ route.price }}</strong>
+                </div>
+            </div>
+
+            <div class="selected-seat-display">
+                Selected Seat: <span id="selectedSeatDisplay">None</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('booking.booking_summary') }}" id="seatForm">
+                <input type="hidden" name="type" value="{{ travel_type }}">
+                <input type="hidden" name="name" value="{{ route.name }}">
+                <input type="hidden" name="source" value="{{ route.source }}">
+                <input type="hidden" name="destination" value="{{ route.destination }}">
+                <input type="hidden" name="date" value="{{ date }}">
+                <input type="hidden" name="seat" id="seatInput" value="">
+                <input type="hidden" name="price" value="{{ route.price }}">
+                <input type="hidden" name="details"
+                    value="{{ route.name }} - {{ route.get('type', route.get('class','')) }}">
+                <button type="submit" class="btn-primary-full" id="proceedBtn" disabled onclick="return validateSeat()">
+                    Proceed to Booking →
+                </button>
+            </form>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentSeat = null;
+
+    function selectSeat(num) {
+        if (currentSeat !== null) {
+            const prev = document.getElementById('seat-' + currentSeat);
+            if (prev) prev.classList.remove('seat-selected');
+        }
+        currentSeat = num;
+        const el = document.getElementById('seat-' + num);
+        if (el && !el.disabled) {
+            el.classList.add('seat-selected');
+            document.getElementById('selectedSeatDisplay').textContent = 'Seat ' + num;
+            document.getElementById('seatInput').value = 'Seat ' + num;
+            document.getElementById('proceedBtn').disabled = false;
+        }
+    }
+
+    function validateSeat() {
+        if (!currentSeat) { alert('Please select a seat first!'); return false; }
+        return true;
+    }
+</script>
+{% endblock %}
